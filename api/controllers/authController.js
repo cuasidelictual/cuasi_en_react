@@ -10,8 +10,10 @@ exports.signin = async (req,res,next) => {
         const email = req.body.email; 
         const password = req.body.password; 
         let loadedUser; 
+        console.log(email, " ", password); 
 
         User.findOne({email: email})
+
             .then(user => {
                 if(!user){
                     const error = new Error('No hay un user con ese email')

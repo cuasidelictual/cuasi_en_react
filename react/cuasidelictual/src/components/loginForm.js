@@ -1,19 +1,39 @@
 
 import { useState } from 'react';
+import axios from 'axios'; 
 import { Container, Row, Col, Card, Form, Button, FloatingLabel} from 'react-bootstrap';
 
 
 export default function LoginForm(){
 
 const [password, setPassword] = useState(''); 
-const [username, setUsername] = useState('');
+const [email, setEmail] = useState('');
+// Agregamos ésto para trackear errores
+const [error, setError] = useState(''); 
 
-const handleSubmit = (event) => {
+const handleSubmit = async (event) => {
     event.preventDefault(); 
-    console.log('username: ', username); 
-    console.log('password: ',password); 
-}
+    setError('')
 
+    console.log('email: ', email); 
+    console.log('password: ',password); 
+    try{
+        const response = await axios.post('http://localhost:8080/signin', {
+            email, 
+            password
+        }); 
+    const token = response.data.token; 
+    localStorage.setItem('authToken', token); 
+    } catch (err) {
+        if(err.response){
+            setError('Che las credenciales no sirven')
+        } else if (err.request) {
+            setError('Está todo mal en el server')
+        } else {
+            setError('Fijate que pasó algo en el derpa de Nisman')
+        }
+    }
+}
 
     return (
         <Container className="mt-5">
@@ -26,14 +46,14 @@ const handleSubmit = (event) => {
                    <>
                     <FloatingLabel
                         controlId="floatingInput"
-                        label="Username"
+                        label="Email"
                         className="mb-3"                        
                     >
                         <Form.Control 
                             type="text" 
-                            placeholder="username"
-                            value = {username} 
-                            onChange={(e) => setUsername(e.target.value) }                            
+                            placeholder="email"
+                            value = {email} 
+                            onChange={(e) => setEmail(e.target.value) }                            
                         />
                     </FloatingLabel>
                     <FloatingLabel controlId="floatingPassword" label="Password">
